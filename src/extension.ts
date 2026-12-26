@@ -62,12 +62,12 @@ class BunnyViewProvider implements vscode.WebviewViewProvider{
         let html=fs.readFileSync(indexPath.fsPath,"utf-8")
 
         html=html.replace(
-            /(<scripts\b)/g,
+            /(<script\b)/g,
             `$1 nonce="${nonce}"`
         );
 
         html=html.replace(
-            /(src|href)="\.\/([^"]+)"/g,
+            /(src|href)="(?:\.\/|\/)([^"]+)"/g,
             (_match,attribute,file)=>{
                 const uri=webview.asWebviewUri(
                     vscode.Uri.joinPath(webviewPath,file)
@@ -160,11 +160,11 @@ export function activate(context:vscode.ExtensionContext){
             bunny.onTyping()
         })
     )
-    context.subscriptions.push{
+    context.subscriptions.push(
         vscode.workspace.onDidSaveTextDocument(()=>{
             bunny.onSave()
         })
-    }
+    )
 
     context.subscriptions.push(
          vscode.languages.onDidChangeDiagnostics(event => {
@@ -178,6 +178,6 @@ export function activate(context:vscode.ExtensionContext){
         })
     );
        
-        export function deactivate(){}    
-      
 }
+
+export function deactivate() {}

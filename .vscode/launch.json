@@ -1,1 +1,18 @@
-
+{
+    "version":"0.1.0",
+    "configurations": [
+        {
+            "name":"Run vsbunny",
+            "type":"extensionHost",
+            "request": "launch",
+            "args": [
+                "--extensionDevelopmentPath=${workspaceFolder}"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/**/*.(m|c|)js",
+                "!**/node_modules/**"
+            ],
+            "preLaunchTask": "npm :compile"
+        }
+    ]
+}

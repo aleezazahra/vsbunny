@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 interface VsCodeApi{
     postMessage(message:unknown):void;
     getState():unknown;

@@ -56,7 +56,7 @@ export default function App() {
             />
 
             <footer className="pt-2 text-center text-[10px] text-[var(--vscode-descriptionForeground)]">
-                made with love, by bunbun
+                    made with pure rage
             </footer>
         </main>
     );
