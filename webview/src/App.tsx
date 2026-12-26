@@ -1,36 +1,36 @@
 
 import { useEffect, useState } from "react";
-
 import Bunny from "./components/Bunny";
 import Status from "./components/Status";
 import Actions from "./components/Actions";
+import type { BunnyState, WebviewMessage } from "../../src/types";
 
-import type {
-    BunnyState,
-    ExtensionMessage
-} from "../../src/types";
+declare function acquireVsCodeApi(): {
+    postMessage(message: WebviewMessage): void;
+};
+
+const vscodeApi = acquireVsCodeApi();
 
 export default function App() {
     const [state, setState] = useState<BunnyState>("idle");
-    const [message, setMessage] = useState("Just hanging out...");
+    const [message, setMessage] = useState("just chilling...");
     const [errors, setErrors] = useState(0);
 
     useEffect(() => {
-        const handleMessage = (event: MessageEvent<ExtensionMessage>) => {
+        const handleMessage = (event: MessageEvent) => {
             const data = event.data;
 
-            if (data.command !== "update") return;
-
-            setState(data.state);
-            setMessage(data.message);
-            setErrors(data.errors);
+            if (data.command === "update") {
+                setState(data.state);
+                setMessage(data.message);
+                setErrors(data.errors);
+            }
         };
 
         window.addEventListener("message", handleMessage);
 
-        acquireVsCodeApi().postMessage({
-            command: "ready"
-        });
+
+        vscodeApi.postMessage({ command: "ready" });
 
         return () => {
             window.removeEventListener("message", handleMessage);
@@ -38,23 +38,11 @@ export default function App() {
     }, []);
 
     const send = (command: "pet" | "feed") => {
-      
         vscodeApi.postMessage({ command });
     };
 
     return (
-        <main className="flex flex-col gap-4 p-3">
-
-            <header className="flex items-center justify-between">
-                <h1 className="text-lg font-extrabold tracking-tight">
-                    <span className="text-pink-400">♡</span> bunbun
-                </h1>
-
-                <span className="text-[10px] text-[var(--vscode-descriptionForeground)]">
-                    ● your coding buddy
-                </span>
-            </header>
-
+        <main className="flex flex-col gap-4 p-4">
             <Bunny state={state} />
 
             <Status
@@ -69,11 +57,8 @@ export default function App() {
             />
 
             <footer className="pt-2 text-center text-[10px] text-[var(--vscode-descriptionForeground)]">
-                made with love by aleeza
+                made by aleeza :3 
             </footer>
-
         </main>
     );
 }
-
-const vscodeApi = acquireVsCodeApi();
