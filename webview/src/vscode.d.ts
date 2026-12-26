@@ -1,5 +1,8 @@
-import type { WebviewMessage } from "../../src/types";
+interface VsCodeApi{
+    postMessage(message:unknown):void;
+    getState():unknown;
+    setState(state:unknown):void
 
-declare function acquireVsCodeApi():{
-    postMessage(message:WebviewMessage):void;
 }
+
+declare function acquireVsCodeApi():VsCodeApi;

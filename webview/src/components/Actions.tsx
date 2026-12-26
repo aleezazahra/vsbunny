@@ -1,18 +1,23 @@
-interface Props{
-    onPet:()=>void;
-    onFeed:()=>void;
+
+interface Props {
+    onPet: () => void;
+    onFeed: () => void;
 }
 
-export default function Actions({onPet,onFeed}:Props){
-    return(
-        <div className="flex gap-2">
-            <button onClick={onPet} className="flex-1 rounded-md border border-[var(--vscode-button-border)] bg-[var(--vscode-button-secondaryBackground)] py-3 px-3 text-sm font-semibold hover:bg-[var(--vscode-button-secondaryHoverBackground)]">
-
-                ♡ Pet
+export default function Actions({ onPet, onFeed }: Props) {
+    return (
+        <div className="flex gap-3 justify-center">
+            <button
+                onClick={onPet}
+                className="px-4 py-2 rounded-md bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] hover:bg-[var(--vscode-button-hoverBackground)]"
+            >
+                Pet
             </button>
-            <button onClick={onFeed}
-            className="flex-1 rounded-md border border-[var(--vscode-button-border)] bg-[var(--vscode-button-secondaryBackground)] px-3 py-2 text-sm font-semibold hover:bg-[var(--vscode-button-secondaryHoverBackground)]">
 
+            <button
+                onClick={onFeed}
+                className="px-4 py-2 rounded-md bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] hover:bg-[var(--vscode-button-hoverBackground)]"
+            >
                 Feed
             </button>
         </div>

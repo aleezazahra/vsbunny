@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Bunny from "./components/Bunny";
 import Status from "./components/Status";
 import Actions from "./components/Actions";
-import type { BunnyState, WebviewMessage } from "../../src/types";
+import type { BunnyState, WebviewMessage, ExtensionMessage } from "../../src/types";
 
 declare function acquireVsCodeApi(): {
     postMessage(message: WebviewMessage): void;
@@ -17,7 +17,7 @@ export default function App() {
     const [errors, setErrors] = useState(0);
 
     useEffect(() => {
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent<ExtensionMessage>) => {
             const data = event.data;
 
             if (data.command === "update") {
@@ -28,7 +28,6 @@ export default function App() {
         };
 
         window.addEventListener("message", handleMessage);
-
 
         vscodeApi.postMessage({ command: "ready" });
 
@@ -57,7 +56,7 @@ export default function App() {
             />
 
             <footer className="pt-2 text-center text-[10px] text-[var(--vscode-descriptionForeground)]">
-                made by aleeza :3 
+                made with love, by bunbun
             </footer>
         </main>
     );
