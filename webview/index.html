@@ -1,13 +1,15 @@
-export type BunnyState=
-    | "idle"
-    | "typing" | "saved" | "error" | "sleeping" | "happy"
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" ?>
+        <meta name="viewport" content="width=device=width,intial-scale=1.0"/>
 
- export interface ExtensionMessage{
-    command:"update",
-    state:BunnyState;
-    message:strings'
-    errors:numbers;
- }
+        <title>vsBunny</title>
 
- export type WebviewMessage= 
-    | {command:"ready"} |{ command :"pet"} |{command:"feed"};
+    </head>
+
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>
