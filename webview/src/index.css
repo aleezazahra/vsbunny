@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+*{
+    box-sizing: border-box;
+
+}
+
+body{
+    margin:0;
+    font-family: var(--vscode-font-family);
+    color:var(--vscode-foreground);
+    background:var(--vscode-sidebar-background);
+
+}
+
+button{
+    cursor:pointer;
+}
