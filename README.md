@@ -4,9 +4,12 @@ if your mom doesnt let you have a bunny pet you can keep vsbunny and she will ne
 (um its really simple and dumb rn coz its lowk my first vscode extension)
 
 ## screenshots
+v.0.3
 ![alt text](image.png)
 ![alt text](image-1.png)
 ![alt text](image-2.png)
+v.0.4
+![alt text](image-3.png)
 
 ## Features
 - Reacts when you type jump etc
