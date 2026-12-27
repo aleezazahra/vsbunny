@@ -1,30 +1,39 @@
 import type { BunnyState } from "../../../src/types";
 import bunnySvg from "../../public/bunny.svg?raw";
 
-interface Props {
-    state: BunnyState;
+
+interface Props{
+    state:BunnyState;
+    animationsEnabled:boolean;
 }
 
+const bunnyUrl=`data:image/svg+xml;base64,${btoa(bunnySvg)}`
 
-const bunnyUrl = `data:image/svg+xml;base64,${btoa(bunnySvg)}`;
+export default function Bunny({
+    state,
+    animationsEnabled
+}:Props){
+    return(
+        <div className={`bunny-stage ${animationsEnabled?"":"motion-disabled"}`}>
+            <div className="bunny-glow">
 
-const animations: Record<BunnyState, string> = {
-    idle: "animate-bounce",
-    typing: "animate-pulse",
-    saved: "animate-bounce",
-    error: "",
-    sleeping: "",
-    happy: "animate-bounce"
-};
-
-export default function Bunny({ state }: Props) {
-    return (
-        <div className="flex justify-center py-5">
-            <img
+                <img 
                 src={bunnyUrl}
-                alt="Bunbun the bunny"
-                className={`w-32 h-32 rfregobject-contain ${animations[state]}`}
-            />
+                alt="Bunbun bunny"
+                className={`bunny-image bunny-${state}`} />
+
+                <div className="bunny-shadow" />
+
+                {state === "happy" && animationsEnabled &&(
+                    <span className="bunny-sparkle">✦</span>
+
+                {state == "sleeping" && (
+                    <span className="sleep-indicator">z z z </span>
+                )}
+                )}
+
+            </div>
+
         </div>
-    );
+    )
 }

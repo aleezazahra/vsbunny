@@ -1,79 +1,93 @@
-import * as vscode from "vscode"
-import {randomBytes} from "crypto"
+import * as vscode from "vscode";
+import * as fs from "fs";
+import { randomBytes } from "crypto";
 
-import type{
+import type {
     BunnyState,
     ExtensionMessage,
     WebviewMessage
-} from "./types"
+} from "./types";
 
-class BunnyViewProvider implements vscode.WebviewViewProvider{
-    public static readonly viewType="vsbunny.petView"
+class BunnyViewProvider implements vscode.WebviewViewProvider {
+    public static readonly viewType = "vsbunny.petView";
 
     private view?: vscode.WebviewView;
-    private state: BunnyState="idle";
-    private message="chillin heh";
-    private errors=0;
-    private idleTimer?: ReturnType<typeof setTimeout>
 
-    constructor(private readonly context: vscode.ExtensionContext){}
+    private state: BunnyState = "idle";
+    private message = "just chilling...";
+    private errors = 0;
+    private happiness = 70;
 
-    resolveWebviewView(webviewView: vscode.WebviewView, context: vscode.WebviewViewResolveContext, token: vscode.CancellationToken): Thenable<void> | void {
-        this.view=webviewView;
+    private typingTimer?: ReturnType<typeof setTimeout>;
+    private feedbackTimer?: ReturnType<typeof setTimeout>;
 
-        webviewView.webview.options={
-            enableScripts:true,
-            localResourceRoots:[
-                vscode.Uri.joinPath(this.context.extensionUri,"dist","webview")
+    constructor(private readonly context: vscode.ExtensionContext) {}
 
+    resolveWebviewView(webviewView: vscode.WebviewView): void {
+        this.view = webviewView;
+
+        webviewView.webview.options = {
+            enableScripts: true,
+            localResourceRoots: [
+                vscode.Uri.joinPath(
+                    this.context.extensionUri,
+                    "dist",
+                    "webview"
+                )
             ]
+        };
 
-        }
-
-        webviewView.webview.html= 
-        this.getHtml(webviewView.webview)
+        webviewView.webview.html = this.getHtml(webviewView.webview);
 
         webviewView.webview.onDidReceiveMessage(
-            (data:WebviewMessage)=>{
-                if(data.command==="ready"){
-                    this.update()
-                }
-                if(data.command=="pet"){
-                    this.setState("happy","you petted me <3")
-                }
-                if(data.command==="feed"){
-                    this.setState("happy","nom nom")
+            (data: WebviewMessage) => {
+                switch (data.command) {
+                    case "ready":
+                        this.update();
+                        break;
+
+                    case "pet":
+                        this.onPet();
+                        break;
+
+                    case "feed":
+                        this.onFeed();
+                        break;
                 }
             }
+        );
 
-        )
+        webviewView.onDidDispose(() => {
+            this.view = undefined;
+            this.clearTimers();
+        });
     }
 
-    private getHtml(webview:vscode.Webview):string{
-        const webviewPath=vscode.Uri.joinPath(
+    private getHtml(webview: vscode.Webview): string {
+        const webviewPath = vscode.Uri.joinPath(
             this.context.extensionUri,
-            "dist","webview"
-        )
+            "dist",
+            "webview"
+        );
 
-        const indexPath=vscode.Uri.joinPath(webviewPath,"index.html")
-        const fs=require("fs") as typeof import("fs")
-        const nonce=randomBytes(16).toString("base64")
+        const indexPath = vscode.Uri.joinPath(webviewPath, "index.html");
+        const nonce = randomBytes(16).toString("base64");
 
-        let html=fs.readFileSync(indexPath.fsPath,"utf-8")
+        let html = fs.readFileSync(indexPath.fsPath, "utf-8");
 
-        html=html.replace(
+        html = html.replace(
             /(<script\b)/g,
             `$1 nonce="${nonce}"`
         );
 
-        html=html.replace(
+        html = html.replace(
             /(src|href)="(?:\.\/|\/)([^"]+)"/g,
-            (_match,attribute,file)=>{
-                const uri=webview.asWebviewUri(
-                    vscode.Uri.joinPath(webviewPath,file)
+            (_match, attribute, file) => {
+                const uri = webview.asWebviewUri(
+                    vscode.Uri.joinPath(webviewPath, file)
+                );
 
-                )
-                return `${attribute}="${uri}"`
+                return `${attribute}="${uri}"`;
             }
         );
 
@@ -87,97 +101,147 @@ class BunnyViewProvider implements vscode.WebviewViewProvider{
             style-src ${webview.cspSource} 'unsafe-inline';
             script-src 'nonce-${nonce}' ${webview.cspSource};">
             `
-        )
-
-
+        );
     }
 
-    private setState(state:BunnyState,message:string){
-        this.state=state;
-        this.message=message;
+    private setState(state: BunnyState, message: string): void {
+        this.state = state;
+        this.message = message;
         this.update();
     }
 
-    private update(){
-        const data:ExtensionMessage={
-            command:"update",
-            state:this.state,
-            message:this.message,
-            errors:this.errors
+    private update(): void {
+        const data: ExtensionMessage = {
+            command: "update",
+            state: this.state,
+            message: this.message,
+            errors: this.errors,
+            happiness: this.happiness
         };
-        this.view?.webview.postMessage(data)
-    }
-    public onTyping(){
-        this.setState("typing","coding ")
 
-        if (this.idleTimer){
-            clearTimeout(this.idleTimer)
-        }
-        this.idleTimer=setTimeout(()=>{
-            if(this.errors===0){
-                this.setState("idle","just chilling")
-            }
-        },3000)
-
+        this.view?.webview.postMessage(data);
     }
 
-    public onSave(){
-        this.setState("saved","yipee,saved")
+    private clearTimers(): void {
+        if (this.typingTimer) {
+            clearTimeout(this.typingTimer);
+            this.typingTimer = undefined;
+        }
 
-        setTimeout(()=>{
-            if(this.errors===0){
-                this.setState("idle","chillin")
-            }
-        },2000)
+        if (this.feedbackTimer) {
+            clearTimeout(this.feedbackTimer);
+            this.feedbackTimer = undefined;
+        }
     }
-    public onDiagnostics(diagnostics:vscode.Diagnostic[]){
-        this.errors=diagnostics.filter(
-            diagnostics=>
-                diagnostics.severity===vscode.DiagnosticSeverity.Error
-        ).length
 
-        if(this.errors>0){
-             this.setState("error", `oh no! ${this.errors} error(s)`);
+    private returnToIdle(): void {
+        this.setState(
+            this.errors > 0 ? "error" : "idle",
+            this.errors > 0 ? `oh no! ${this.errors} error(s)` : "just chilling..."
+        );
+    }
+
+    public onTyping(): void {
+        if (this.feedbackTimer) {
+            clearTimeout(this.feedbackTimer);
+            this.feedbackTimer = undefined;
         }
-        else{
-            this.setState("idle","lookin good")
+
+        if (this.errors === 0 && this.state !== "typing") {
+            this.setState("typing", "busy bunny...");
         }
+
+        if (this.typingTimer) {
+            clearTimeout(this.typingTimer);
+        }
+
+        this.typingTimer = setTimeout(() => {
+            this.typingTimer = undefined;
+            this.returnToIdle();
+        }, 1400);
+    }
+
+    public onSave(): void {
+        this.clearTimers();
+
+        if (this.errors > 0) {
+            this.returnToIdle();
+            return;
+        }
+
+        this.setState("saved", "yipeee! saved!");
+
+        this.feedbackTimer = setTimeout(() => {
+            this.feedbackTimer = undefined;
+            this.returnToIdle();
+        }, 1800);
+    }
+
+    private onPet(): void {
+        this.happiness = Math.min(100, this.happiness + 8);
+        this.showHappyState("hehe, that tickles!", 1800);
+    }
+
+    private onFeed(): void {
+        this.happiness = Math.min(100, this.happiness + 20);
+        this.showHappyState("nom nom nom 🥕", 2200);
+    }
+
+    private showHappyState(message: string, duration: number): void {
+        this.clearTimers();
+
+        this.setState("happy", message);
+
+        this.feedbackTimer = setTimeout(() => {
+            this.feedbackTimer = undefined;
+            this.returnToIdle();
+        }, duration);
+    }
+
+    public onDiagnostics(): void {
+        this.errors = vscode.languages.getDiagnostics()
+            .reduce(
+                (total, [, diagnostics]) =>
+                    total + diagnostics.filter(
+                        diagnostic =>
+                            diagnostic.severity ===
+                            vscode.DiagnosticSeverity.Error
+                    ).length,
+                0
+            );
+
+        if (this.errors > 0) {
+            this.clearTimers();
+            this.setState("error", `oh no! ${this.errors} error(s)`);
+        } else if (this.state === "error") {
+            this.returnToIdle();
+        }
+    }
+
+    public dispose(): void {
+        this.clearTimers();
     }
 }
 
-export function activate(context:vscode.ExtensionContext){
-    const bunny=new BunnyViewProvider(context)
+export function activate(context: vscode.ExtensionContext): void {
+    const bunny = new BunnyViewProvider(context);
 
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(
             BunnyViewProvider.viewType,
             bunny
-        )
-    )
-
-    context.subscriptions.push(
-        vscode.workspace.onDidChangeTextDocument(()=>{
-            bunny.onTyping()
-        })
-    )
-    context.subscriptions.push(
-        vscode.workspace.onDidSaveTextDocument(()=>{
-            bunny.onSave()
-        })
-    )
-
-    context.subscriptions.push(
-         vscode.languages.onDidChangeDiagnostics(event => {
-            const diagnostics = vscode.languages.getDiagnostics()
-                .filter(([uri]) => event.uris.some(
-                    changedUri => changedUri.toString() === uri.toString()
-                ))
-                .flatMap(([, items]) => items);
-
-            bunny.onDiagnostics(diagnostics);
-        })
+        ),
+        vscode.workspace.onDidChangeTextDocument(() => {
+            bunny.onTyping();
+        }),
+        vscode.workspace.onDidSaveTextDocument(() => {
+            bunny.onSave();
+        }),
+        vscode.languages.onDidChangeDiagnostics(() => {
+            bunny.onDiagnostics();
+        }),
+        { dispose: () => bunny.dispose() }
     );
-       
 }
 
-export function deactivate() {}
+export function deactivate(): void {}
