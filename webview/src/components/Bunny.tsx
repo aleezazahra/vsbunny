@@ -1,39 +1,35 @@
 import type { BunnyState } from "../../../src/types";
-import bunnySvg from "../../public/bunny.svg?raw";
-
-
-interface Props{
-    state:BunnyState;
-    animationsEnabled:boolean;
+import bunnySvg from "../assets/bunny.svg?raw";
+interface Props {
+    state: BunnyState;
+    animationsEnabled: boolean;
 }
 
-const bunnyUrl=`data:image/svg+xml;base64,${btoa(bunnySvg)}`
+const bunnyUrl = `data:image/svg+xml;base64,${btoa(bunnySvg)}`;
 
 export default function Bunny({
     state,
     animationsEnabled
-}:Props){
-    return(
-        <div className={`bunny-stage ${animationsEnabled?"":"motion-disabled"}`}>
-            <div className="bunny-glow">
+}: Props) {
+    return (
+        <div className={`bunny-stage ${animationsEnabled ? "" : "motion-disabled"}`}>
+            <div className="bunny-glow" />
 
-                <img 
+            <img
                 src={bunnyUrl}
-                alt="Bunbun bunny"
-                className={`bunny-image bunny-${state}`} />
+                alt="Bunbun the bunny"
+                className={`bunny-image bunny-${state}`}
+            />
 
-                <div className="bunny-shadow" />
+            <div className="bunny-shadow" />
 
-                {state === "happy" && animationsEnabled &&(
-                    <span className="bunny-sparkle">✦</span>
+            {state === "happy" && animationsEnabled && (
+                <span className="bunny-sparkle">✦</span>
+            )}
 
-                {state == "sleeping" && (
-                    <span className="sleep-indicator">z z z </span>
-                )}
-                )}
-
-            </div>
-
+            {state === "sleeping" && (
+                <span className="sleep-indicator">z z z</span>
+            )}
         </div>
-    )
+    );
 }

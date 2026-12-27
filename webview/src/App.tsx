@@ -45,7 +45,7 @@ export default function App(){
         }
     },[])
 
-    const send=(commmand:"pet"|"feed"
+    const send=(command :"pet"|"feed"
     )=>{
         vscodeApi.postMessage({command})
     }

@@ -148,7 +148,7 @@ button:focus-visible{
     font-size: 20px;
     animation:sparkle 700ms ease-in-out infinite alternate;
 }
-.motion-disabled*{
+.motion-disabled *{
     animation:none !important;
     transition:none !important;
 }

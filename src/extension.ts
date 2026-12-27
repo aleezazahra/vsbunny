@@ -1,7 +1,6 @@
 import * as vscode from "vscode";
-import * as fs from "fs";
-import { randomBytes } from "crypto";
-
+import * as fs from "node:fs";
+import { randomBytes } from "node:crypto";
 import type {
     BunnyState,
     ExtensionMessage,
@@ -80,16 +79,16 @@ class BunnyViewProvider implements vscode.WebviewViewProvider {
             `$1 nonce="${nonce}"`
         );
 
-        html = html.replace(
-            /(src|href)="(?:\.\/|\/)([^"]+)"/g,
-            (_match, attribute, file) => {
-                const uri = webview.asWebviewUri(
-                    vscode.Uri.joinPath(webviewPath, file)
-                );
-
-                return `${attribute}="${uri}"`;
-            }
+       html = html.replace(
+    /(src|href)="(?:\.\/|\/)([^"]+)"/g,
+    (_match: string, attribute: string, file: string) => {
+        const uri = webview.asWebviewUri(
+            vscode.Uri.joinPath(webviewPath, file)
         );
+
+        return `${attribute}="${uri}"`;
+    }
+);
 
         return html.replace(
             /<head>/,
